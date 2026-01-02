@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Professional_LIC_Portal_Vishal_Singh</title>
+    <title>Certified_Insurance_Consultant_Vishal_Singh</title>
     <style>
         :root {
             --bg-dark: #0f172a;
@@ -38,29 +38,40 @@
         }
         .photo-container img { width: 100%; height: 100%; object-fit: cover; }
 
-        .sort-controls {
+        .top-actions {
             padding: 15px 40px; background: #1e293b;
-            display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #334155;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #334155;
         }
 
-        .sort-btn {
-            background: #334155; color: var(--primary); border: 1px solid var(--primary);
-            padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold;
+        .btn {
+            padding: 8px 16px; border-radius: 6px; cursor: pointer; 
+            font-size: 12px; font-weight: bold; text-decoration: none; border: none;
+            transition: 0.3s;
         }
-        .sort-btn:hover { background: var(--primary); color: #0f172a; }
+        .btn-primary { background: var(--primary); color: #0f172a; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-print { background: var(--growth); color: white; padding: 5px 10px; font-size: 10px; }
 
         table { width: 100%; border-collapse: collapse; }
-        th { background: #0f172a; color: var(--primary); padding: 15px; text-align: left; font-size: 12px; }
-        td { padding: 12px; border-bottom: 1px solid #334155; font-size: 11.5px; }
-
-        .print-btn {
-            background: var(--growth); color: white; padding: 6px 14px;
-            border-radius: 4px; text-decoration: none; font-size: 10px; font-weight: bold;
-        }
+        th { background: #0f172a; color: var(--primary); padding: 15px; text-align: left; font-size: 11px; text-transform: uppercase; }
+        td { padding: 12px; border-bottom: 1px solid #334155; font-size: 11px; }
 
         .footer-action {
             display: flex; justify-content: space-between; padding: 30px 40px;
-            background: #0f172a; align-items: center;
+            background: #0f172a; align-items: center; border-top: 2px solid var(--primary);
+        }
+
+        .pay-link {
+            background: var(--growth); color: white; padding: 12px 25px;
+            border-radius: 8px; text-decoration: none; font-weight: bold;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+        }
+
+        @media print {
+            .top-actions, .btn-print, .footer-action { display: none !important; }
+            body { background: white; color: black; }
+            .bill-card { border: none; box-shadow: none; }
         }
     </style>
 </head>
@@ -70,16 +81,18 @@
     <div class="header">
         <div class="photo-container"><img src="img_vishal.jpg" alt="VISHAL"></div>
         <div>
-            <div style="color: var(--primary); font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px;">Certified Insurance Consultant</div>
+            <div style="color: var(--primary); font-size: 11px; font-weight: bold; letter-spacing: 1px; margin-bottom: 5px;">CERTIFIED INSURANCE CONSULTANT</div>
             <h1 style="margin:0; font-size: 26px;">Vishal Kumar Singh</h1>
-            <p style="margin:5px 0; color: var(--text-dim);">Patna Region | ID: 9934291260</p>
+            <p style="margin:5px 0; color: var(--text-dim);">Patna, Bihar | Auth ID: 9934291260</p>
         </div>
     </div>
 
-    <div class="sort-controls">
-        <span style="font-size: 12px; color: var(--text-dim); margin-right: 10px;">Sort by Amount:</span>
-        <button class="sort-btn" onclick="sortBills('desc')">High to Low ↓</button>
-        <button class="sort-btn" onclick="sortBills('asc')">Low to High ↑</button>
+    <div class="top-actions">
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-outline" onclick="sortData('desc')">High Amount ↓</button>
+            <button class="btn btn-outline" onclick="sortData('asc')">Low Amount ↑</button>
+        </div>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ PRINT ALL RECEIPTS (A4)</button>
     </div>
 
     <div class="main-layout">
@@ -90,6 +103,7 @@
                     <th>Policy Holder</th>
                     <th>Policy No.</th>
                     <th>Premium (₹)</th>
+                    <th>Next Due Date</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -99,35 +113,34 @@
 
     <div class="footer-action">
         <div>
-            <div style="color: var(--text-dim); font-size: 11px;">NET PORTFOLIO VALUE</div>
-            <div id="total-amt" style="color: var(--primary); font-size: 24px; font-weight: bold;">₹0.00</div>
+            <div style="color: var(--text-dim); font-size: 11px; margin-bottom: 5px;">NET SETTLEMENT AMOUNT</div>
+            <div id="total-display" style="color: var(--alert); font-size: 28px; font-weight: bold;">₹0.00</div>
         </div>
-        <div style="color: var(--growth); font-weight: bold; font-size: 14px;">Status: Verified</div>
+        <a href="#" id="payment-link" class="pay-link">COMPLETE PAYMENT NOW</a>
     </div>
 </div>
 
 <script>
-    // Aapki list yahan hai
     let policies = [
-        { name: "Ravishek Kumar", id: "887967184", amt: 19306.90 },
-        { name: "Mukesh Kumar", id: "886424420", amt: 15663.00 },
-        { name: "Puja Kumari", id: "885488385", amt: 13849.30 },
-        { name: "Kumari Priya Bharti", id: "869215524", amt: 10643.00 },
-        { name: "Avinash Kumar", id: "885489786", amt: 9422.90 },
-        { name: "Kishan Rai", id: "887145794", amt: 7073.60 },
-        { name: "Vishal Kumar Singh", id: "829864486", amt: 6698.00 },
-        { name: "Sunita Singh", id: "868383069", amt: 6554.10 },
-        { name: "Renu Devi", id: "886474987", amt: 5853.80 },
-        { name: "Anita Kumari", id: "869603296", amt: 5588.90 },
-        { name: "Sachin Kumar", id: "887144721", amt: 5563.70 },
-        { name: "Sanshkar Bharti", id: "885492139", amt: 5432.70 },
-        { name: "Rajendra Ray", id: "829644126", amt: 4680.00 },
-        { name: "Ujwal Kumar", id: "869231352", amt: 4604.00 },
-        { name: "Adarsh Ray", id: "868380931", amt: 3562.40 },
-        { name: "Bunna Singh", id: "887967906", amt: 3481.80 },
-        { name: "Sarita Kumari", id: "885489785", amt: 3015.00 },
-        { name: "Vavita Devi", id: "880783192", amt: 2949.40 },
-        { name: "Anju Kumari", id: "829640731", amt: 1453.70 }
+        { name: "Ravishek Kumar", id: "887967184", amt: 19306.90, due: "23/09/2026" },
+        { name: "Mukesh Kumar", id: "886424420", amt: 15663.00, due: "28/06/2026" },
+        { name: "Puja Kumari", id: "885488385", amt: 13849.30, due: "11/10/2026" },
+        { name: "Kumari Priya Bharti", id: "869215524", amt: 10643.00, due: "07/12/2026" },
+        { name: "Avinash Kumar", id: "885489786", amt: 9422.90, due: "27/10/2026" },
+        { name: "Kishan Rai", id: "887145794", amt: 7073.60, due: "22/05/2026" },
+        { name: "Vishal Kumar Singh", id: "829864486", amt: 6698.00, due: "14/02/2026" },
+        { name: "Sunita Singh", id: "868383069", amt: 6554.10, due: "28/09/2026" },
+        { name: "Renu Devi", id: "886474987", amt: 5853.80, due: "19/03/2026" },
+        { name: "Anita Kumari", id: "869603296", amt: 5588.90, due: "15/05/2026" },
+        { name: "Sachin Kumar", id: "887144721", amt: 5563.70, due: "10/05/2026" },
+        { name: "Sanshkar Bharti", id: "885492139", amt: 5432.70, due: "17/11/2026" },
+        { name: "Rajendra Ray", id: "829644126", amt: 4680.00, due: "28/03/2026" },
+        { name: "Ujwal Kumar", id: "869231352", amt: 4604.00, due: "13/03/2026" },
+        { name: "Adarsh Ray", id: "868380931", amt: 3562.40, due: "14/03/2026" },
+        { name: "Bunna Singh", id: "887967906", amt: 3481.80, due: "27/03/2026" },
+        { name: "Sarita Kumari", id: "885489785", amt: 3015.00, due: "27/04/2026" },
+        { name: "Vavita Devi", id: "880783192", amt: 2949.40, due: "22/03/2026" },
+        { name: "Anju Kumari", id: "829640731", amt: 1453.70, due: "24/03/2026" }
     ];
 
     function renderTable() {
@@ -142,25 +155,25 @@
                     <td style="color: var(--text-dim);">${index + 1}</td>
                     <td><b>${p.name}</b></td>
                     <td>${p.id}</td>
-                    <td style="color:var(--primary);">₹${p.amt.toLocaleString('en-IN')}</td>
-                    <td><a href="receipts/${p.id}.pdf" class="print-btn" download>Print</a></td>
+                    <td style="color:var(--primary); font-weight:bold;">₹${p.amt.toLocaleString('en-IN')}</td>
+                    <td>${p.due}</td>
+                    <td><a href="receipts/${p.id}.pdf" class="btn btn-print" download>Print</a></td>
                 </tr>
             `;
         });
-        document.getElementById('total-amt').innerText = "₹" + total.toLocaleString('en-IN');
+
+        // Update Total and Payment Link
+        const netPayable = total - 30000; // Deducting the 30k already paid
+        document.getElementById('total-display').innerText = "₹" + netPayable.toLocaleString('en-IN');
+        document.getElementById('payment-link').href = `upi://pay?pa=9934291260@ptaxis&pn=Vishal%20Singh&am=${netPayable.toFixed(2)}`;
     }
 
-    // Sorting Logic: Ascending aur Descending ke liye
-    function sortBills(order) {
-        if (order === 'asc') {
-            policies.sort((a, b) => a.amt - b.amt); // Low to High
-        } else {
-            policies.sort((a, b) => b.amt - a.amt); // High to Low
-        }
-        renderTable(); // Table ko dobara refresh karein
+    function sortData(order) {
+        if(order === 'asc') policies.sort((a,b) => a.amt - b.amt);
+        else policies.sort((a,b) => b.amt - a.amt);
+        renderTable();
     }
 
-    // Pehli baar load hone par
     renderTable();
 </script>
 </body>
