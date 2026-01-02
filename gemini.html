@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Professional_LIC_Portal_Vishal_Singh</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --primary: #38bdf8;
+            --growth: #22c55e;
+            --alert: #ef4444;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background-color: var(--bg-dark); 
+            margin: 0; padding: 20px; color: var(--text-main);
+        }
+        
+        .bill-card {
+            max-width: 210mm; margin: auto; background: var(--card-dark);
+            border-radius: 12px; overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); border: 1px solid #334155;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 30px 40px; display: flex; align-items: center; gap: 30px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .photo-container {
+            width: 100px; height: 120px; border: 2px solid var(--primary); 
+            border-radius: 6px; overflow: hidden; background: #fff;
+        }
+        .photo-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .sort-controls {
+            padding: 15px 40px; background: #1e293b;
+            display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #334155;
+        }
+
+        .sort-btn {
+            background: #334155; color: var(--primary); border: 1px solid var(--primary);
+            padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold;
+        }
+        .sort-btn:hover { background: var(--primary); color: #0f172a; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #0f172a; color: var(--primary); padding: 15px; text-align: left; font-size: 12px; }
+        td { padding: 12px; border-bottom: 1px solid #334155; font-size: 11.5px; }
+
+        .print-btn {
+            background: var(--growth); color: white; padding: 6px 14px;
+            border-radius: 4px; text-decoration: none; font-size: 10px; font-weight: bold;
+        }
+
+        .footer-action {
+            display: flex; justify-content: space-between; padding: 30px 40px;
+            background: #0f172a; align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bill-card">
+    <div class="header">
+        <div class="photo-container"><img src="img_vishal.jpg" alt="VISHAL"></div>
+        <div>
+            <div style="color: var(--primary); font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px;">Certified Insurance Consultant</div>
+            <h1 style="margin:0; font-size: 26px;">Vishal Kumar Singh</h1>
+            <p style="margin:5px 0; color: var(--text-dim);">Patna Region | ID: 9934291260</p>
+        </div>
+    </div>
+
+    <div class="sort-controls">
+        <span style="font-size: 12px; color: var(--text-dim); margin-right: 10px;">Sort by Amount:</span>
+        <button class="sort-btn" onclick="sortBills('desc')">High to Low ↓</button>
+        <button class="sort-btn" onclick="sortBills('asc')">Low to High ↑</button>
+    </div>
+
+    <div class="main-layout">
+        <table>
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Policy Holder</th>
+                    <th>Policy No.</th>
+                    <th>Premium (₹)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="bill-table"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-action">
+        <div>
+            <div style="color: var(--text-dim); font-size: 11px;">NET PORTFOLIO VALUE</div>
+            <div id="total-amt" style="color: var(--primary); font-size: 24px; font-weight: bold;">₹0.00</div>
+        </div>
+        <div style="color: var(--growth); font-weight: bold; font-size: 14px;">Status: Verified</div>
+    </div>
+</div>
+
+<script>
+    // Aapki list yahan hai
+    let policies = [
+        { name: "Ravishek Kumar", id: "887967184", amt: 19306.90 },
+        { name: "Mukesh Kumar", id: "886424420", amt: 15663.00 },
+        { name: "Puja Kumari", id: "885488385", amt: 13849.30 },
+        { name: "Kumari Priya Bharti", id: "869215524", amt: 10643.00 },
+        { name: "Avinash Kumar", id: "885489786", amt: 9422.90 },
+        { name: "Kishan Rai", id: "887145794", amt: 7073.60 },
+        { name: "Vishal Kumar Singh", id: "829864486", amt: 6698.00 },
+        { name: "Sunita Singh", id: "868383069", amt: 6554.10 },
+        { name: "Renu Devi", id: "886474987", amt: 5853.80 },
+        { name: "Anita Kumari", id: "869603296", amt: 5588.90 },
+        { name: "Sachin Kumar", id: "887144721", amt: 5563.70 },
+        { name: "Sanshkar Bharti", id: "885492139", amt: 5432.70 },
+        { name: "Rajendra Ray", id: "829644126", amt: 4680.00 },
+        { name: "Ujwal Kumar", id: "869231352", amt: 4604.00 },
+        { name: "Adarsh Ray", id: "868380931", amt: 3562.40 },
+        { name: "Bunna Singh", id: "887967906", amt: 3481.80 },
+        { name: "Sarita Kumari", id: "885489785", amt: 3015.00 },
+        { name: "Vavita Devi", id: "880783192", amt: 2949.40 },
+        { name: "Anju Kumari", id: "829640731", amt: 1453.70 }
+    ];
+
+    function renderTable() {
+        const tableBody = document.getElementById('bill-table');
+        tableBody.innerHTML = "";
+        let total = 0;
+
+        policies.forEach((p, index) => {
+            total += p.amt;
+            tableBody.innerHTML += `
+                <tr>
+                    <td style="color: var(--text-dim);">${index + 1}</td>
+                    <td><b>${p.name}</b></td>
+                    <td>${p.id}</td>
+                    <td style="color:var(--primary);">₹${p.amt.toLocaleString('en-IN')}</td>
+                    <td><a href="receipts/${p.id}.pdf" class="print-btn" download>Print</a></td>
+                </tr>
+            `;
+        });
+        document.getElementById('total-amt').innerText = "₹" + total.toLocaleString('en-IN');
+    }
+
+    // Sorting Logic: Ascending aur Descending ke liye
+    function sortBills(order) {
+        if (order === 'asc') {
+            policies.sort((a, b) => a.amt - b.amt); // Low to High
+        } else {
+            policies.sort((a, b) => b.amt - a.amt); // High to Low
+        }
+        renderTable(); // Table ko dobara refresh karein
+    }
+
+    // Pehli baar load hone par
+    renderTable();
+</script>
+</body>
+</html>
